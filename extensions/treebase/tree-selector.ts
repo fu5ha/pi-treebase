@@ -1,12 +1,12 @@
 import {
     TreeSelectorComponent,
     type ExtensionAPI,
-    type ExtensionCommandContext,
+    type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { getKeybindings, setKeybindings, truncateToWidth } from "@earendil-works/pi-tui";
 
 export async function showTreeSelector(
-    ctx: ExtensionCommandContext,
+    ctx: ExtensionContext,
     pi?: ExtensionAPI,
 ): Promise<string | null> {
     if (ctx.mode !== "tui") {

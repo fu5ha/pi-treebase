@@ -151,7 +151,7 @@ function validateUsage(usage: any, id: string) {
         !["input", "output", "cacheRead", "cacheWrite", "total"].every(k => Number.isFinite(usage.cost[k]) && usage.cost[k] >= 0))
         fail(`${id}: invalid usage`);
 }
-function estimated(sm: SessionManager): number {
+export function estimated(sm: SessionManager): number {
     return convertToLlm(sm.buildSessionProjection().messages).reduce((sum, message) => sum + estimateTokens(message), 0);
 }
 

@@ -8,7 +8,8 @@ A guided application of [context-language-models](https://github.com/facebookres
 pi install npm:@grayolson/pi-treebase
 ```
 
-## Workflow
+
+## Interactive rewrite
 
 1. Run `/treebase`.
 2. In the native tree view, select an entry in the current branch. Everything between the current entry and the selected entry will be part of the context rewrite operation.
@@ -32,7 +33,7 @@ pi install npm:@grayolson/pi-treebase
 Interrupted or invalid runs are not applied. Use `/treebase resume` to
 continue/repair, or `/treebase cancel` to return to the original branch.
 
-## Automatic full-branch rewrite
+## On-demand automatic full-branch rewrite
 
 Run `/treebase-auto "prompt"` to rewrite the current branch from its root to
 the current leaf without the tree selector or P/M/X picker. All editable
@@ -45,3 +46,49 @@ continue, helping it decide what to retain or consolidate. It is guidance for
 the rewrite, not a task to execute during editing. The same validation,
 automatic activation, and resume/cancel workflow applies, and `/treebase resume`
 retains this guidance.
+
+## Fully automatic compaction
+
+At **60%** context usage, Treebase asks before sending your next message. You can:
+
+- Send it without compacting.
+- Send it and mute warnings until the next Pi compaction or Treebase rewrite.
+- Compact with your own instructions.
+- Compact automatically, using your message as guidance.
+- Choose entries with the interactive picker (Pi terminal only).
+
+If you compact first, Treebase sends your original message and attachments
+after it activates the new branch. Dismissing the prompt sends the message
+without compacting. The warning doesn't interrupt a running task.
+
+At **80%**, Treebase rewrites the full branch automatically, even if you
+muted warnings.
+
+During a task, it waits for a tool turn to finish, then asks
+the model to make room to continue and keep anything you asked to preserve
+verbatim. The model decides how much to keep. After activation, it resumes
+the task. If the model already finished answering, Treebase waits for your
+next message instead.
+
+While automatic rewrites are enabled, Treebase cancels Pi's threshold
+compactions. Manual `/compact` still works. Leave Pi's `compaction.enabled`
+on for emergency overflow recovery. Treebase asks Pi's summarizer to retain
+as much useful context as possible, including any rewrite in progress.
+
+To change the thresholds, add `treebase` to `~/.pi/agent/settings.json` or
+the project's `.pi/settings.json`, then reload Pi. Set `warnAtPercent` to
+`null` to disable warnings. Set `autoAtPercent` to `null` to hand automatic
+compaction back to Pi's settings without changing warnings.
+
+```json
+{
+  "treebase": {
+    "warnAtPercent": 60,
+    "autoAtPercent": 80
+  }
+}
+```
+
+Every successful rewrite of a saved session adds a model-only note with the
+session file and original leaf ID. The model can follow the parent links to
+recover the full previous conversation. In-memory sessions skip this note.

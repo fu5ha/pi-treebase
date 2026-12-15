@@ -1,6 +1,6 @@
 import {
     DynamicBorder,
-    type ExtensionCommandContext,
+    type ExtensionContext,
     type KeybindingsManager,
     type SessionEntry,
 } from "@earendil-works/pi-coding-agent";
@@ -353,7 +353,7 @@ class ActionList {
     private maxVisibleLines: number;
     private done: (items: ActionItem[] | null) => void;
     private theme: Theme;
-    private ctx: ExtensionCommandContext;
+    private ctx: ExtensionContext;
     private keybindings: KeybindingsManager;
     private terminal: { rows: number };
 
@@ -362,7 +362,7 @@ class ActionList {
         done: (items: ActionItem[] | null) => void,
         theme: Theme,
         terminalHeight: number,
-        ctx: ExtensionCommandContext,
+        ctx: ExtensionContext,
         keybindings: KeybindingsManager,
         terminal: { rows: number },
     ) {
@@ -651,7 +651,7 @@ class ActionList {
 }
 
 export async function showActionList(
-    ctx: ExtensionCommandContext,
+    ctx: ExtensionContext,
     initialItems: ActionItem[],
 ): Promise<ActionItem[] | null> {
     if (ctx.mode !== "tui") {
