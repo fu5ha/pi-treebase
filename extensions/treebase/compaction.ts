@@ -53,6 +53,11 @@ export function pressure(ctx: ExtensionContext, config: Limits) {
 
 type Choice = { interactive: boolean; guidance?: string } | "mute" | "send";
 
+export async function askForGuidance(ctx: ExtensionContext) {
+    const guidance = await ctx.ui.editor("What should Treebase keep for your next task?");
+    return guidance?.trim() ? guidance : undefined;
+}
+
 export async function chooseRewrite(ctx: ExtensionContext, event: InputEvent, percent: number): Promise<Choice> {
     const mute = "Continue and don’t ask again until the next compaction";
     const guide = "Compact with my instructions";
@@ -64,8 +69,8 @@ export async function chooseRewrite(ctx: ExtensionContext, event: InputEvent, pe
     switch (choice) {
         case mute: return "mute";
         case guide: {
-            const guidance = await ctx.ui.editor("What should Treebase keep for your next message?");
-            return guidance?.trim() ? { interactive: false, guidance } : "send";
+            const guidance = await askForGuidance(ctx);
+            return guidance ? { interactive: false, guidance } : "send";
         }
         case automatic: return { interactive: false, guidance: event.text || "The next user message contains an attachment." };
         case pick: return { interactive: true };

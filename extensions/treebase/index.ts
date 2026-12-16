@@ -6,7 +6,7 @@ import { readFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { showActionList } from "./action-list.ts";
 import { showTreeSelector } from "./tree-selector.ts";
-import { chooseRewrite, continueTask, defaults, limits, MUTE, pressure } from "./compaction.ts";
+import { askForGuidance, chooseRewrite, continueTask, defaults, limits, MUTE, pressure } from "./compaction.ts";
 import { entriesBetweenAncestorAndLeaf, isAncestor, makeActionItems } from "./tree-utils.ts";
 import { BranchWriter, writableManager } from "./session-writer.ts";
 import { prepareWorkspace, loadWorkspace, validateWorkspace, type RewriteWorkspace } from "./rewrite-workspace.ts";
@@ -391,16 +391,6 @@ export default function (pi: ExtensionAPI) {
         const sm = writableManager(ctx);
         try {
             const subcommand = args.trim();
-            let continuationContext: string | undefined;
-            if (auto) {
-                const prompt = subcommand;
-                if (!prompt) throw new Error('Use /treebase-auto "prompt"');
-                // Accept a JSON-quoted prompt or plain text, preserving its contents.
-                continuationContext = prompt.startsWith('"') ? JSON.parse(prompt) : prompt;
-                if (typeof continuationContext !== "string" || !continuationContext.trim()) {
-                    throw new Error('Use /treebase-auto "prompt"');
-                }
-            }
             const op = operation(ctx);
             if (subcommand && !auto) {
                 if (!["resume", "cancel"].includes(subcommand)) throw new Error("Use /treebase [resume|cancel]");
@@ -426,6 +416,18 @@ export default function (pi: ExtensionAPI) {
                 return;
             }
             if (op) throw new Error("An operation is already active. Use /treebase resume or cancel");
+            let continuationContext: string | undefined;
+            if (auto && !subcommand && ctx.hasUI) {
+                const leaf = sm.getLeafId();
+                continuationContext = await askForGuidance(ctx);
+                if (!continuationContext) return;
+                if (sm.getLeafId() !== leaf || !ctx.isIdle()) throw new Error("Session changed while entering instructions");
+            } else if (auto) {
+                continuationContext = subcommand.startsWith('"') ? JSON.parse(subcommand) : subcommand;
+                if (typeof continuationContext !== "string" || !continuationContext.trim()) {
+                    throw new Error('Use /treebase-auto "prompt"');
+                }
+            }
             const work = await prepareEdit(ctx, pi, !auto);
             if (!work) return;
             const workingAnchor = sm.appendCustomEntry("treebase.working", { operationId: work.manifest.operationId });

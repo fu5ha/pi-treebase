@@ -35,8 +35,12 @@ continue/repair, or `/treebase cancel` to return to the original branch.
 
 ## On-demand automatic full-branch rewrite
 
-Run `/treebase-auto "prompt"` to rewrite the current branch from its root to
-the current leaf without the tree selector or P/M/X picker. All editable
+Run `/treebase-auto` in the Pi terminal or T3 Code to enter your instructions
+in an editor. Cancel or leave it blank to keep the current branch unchanged.
+To skip the editor, pass your instructions directly: `/treebase-auto "prompt"`.
+
+Treebase rewrites the current branch from its root to the current leaf
+without the tree selector or P/M/X picker. All editable
 entries default to model choice; locked entries remain preserved.
 This command also works outside TUI mode (for example, in T3 Code), as do
 `/treebase resume` and `/treebase cancel`. Interactive `/treebase` requires TUI mode.
