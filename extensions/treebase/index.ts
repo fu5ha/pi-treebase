@@ -111,6 +111,19 @@ async function completion(work: RewriteWorkspace) {
     } catch { return false; }
 }
 
+// Overflow recovery runs before agent_before_settle marks a finished edit ready.
+async function editFinished(ctx: ExtensionContext, op: Operation | undefined) {
+    if (op?.status === "ready") return true;
+    if (op?.status !== "editing") return false;
+    try {
+        assertWorking(ctx, op);
+        const work = await workspace(op);
+        if (!(await completion(work))) return false;
+        await validateWorkspace(writableManager(ctx), work, ctx.model?.contextWindow);
+        return true;
+    } catch { return false; }
+}
+
 function appendRange(sm: SessionManager, parent: string | null, entries: SessionEntry[]) {
     if (parent) sm.branch(parent);
     else sm.resetLeaf();
@@ -170,11 +183,11 @@ export default function (pi: ExtensionAPI) {
     pi.on("session_start", clearRuntime);
     pi.on("session_shutdown", clearRuntime);
 
-    pi.on("session_before_compact", (event, ctx) => {
+    pi.on("session_before_compact", async (event, ctx) => {
         if (config.autoAtPercent === null || event.reason === "manual") return;
-        if (event.reason === "threshold") return { cancel: true };
-
         const op = operation(ctx);
+        if (event.reason === "threshold" || await editFinished(ctx, op)) return { cancel: true };
+
         let content = "Treebase overflow recovery: Preserve as much useful context as possible, especially the user’s goals, constraints, decisions, progress, and unfinished work. Retain verbatim anything the user asked to keep verbatim.";
         if (op?.status === "editing") {
             content += `\nTreebase operation ${op.operationId} is in progress in ${op.directory}. Preserve the workspace path, instructions.md requirements, edit decisions, outstanding changes, and validation errors. The next model needs to finish a coherent context.jsonl, write ready.json, and end the editing turn for automatic activation.`;
