@@ -473,7 +473,7 @@ function instructions(workspace: RewriteWorkspace): string {
     return `# Ordered branch context editing
 
 Rewrite your current context to retain what matters for continued work.
-Use [eid: ...] labels in the context you already see to identify source entries.
+Use the eid tags in the context you already see to identify source entries: <user>, <tool> and <context> name the message they start, and <you> names your message before it.
 Read original payloads only when you need exact content you can't already see; do not reread the whole history.
 
 Edit ONLY ${workspace.contextPath}.
